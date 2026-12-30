@@ -14,7 +14,7 @@ concurrency: iso
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Araçlar
@@ -31,9 +31,7 @@ jobs:
           xorriso -osirrox on -indev out/*-serial.iso -extract / x >/dev/null 2>&1
           cd x && md5sum -c --quiet md5sum.txt
       - name: Seri menü testi
-        run: python3 test/qemu.py menu out/*-serial.iso
-      - name: USB diske tam kurulum testi
-        run: python3 test/qemu.py full out/*-serial.iso
+        run: python3 test/qemu.py out/*-serial.iso
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}

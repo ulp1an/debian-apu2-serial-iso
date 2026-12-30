@@ -42,6 +42,5 @@ Kurulum etkileşimlidir; ISO hiçbir diski sormadan silmez.
 
 ## Test
 
-GitHub Actions her derlemede ISO'yu QEMU'da (VGA yok, seri konsol, USB disk) açar, USB diske tam
-kurulum yapar ve kurulan sistemin seri konsoldan oturum açtığını doğrular. `test/preseed.cfg`
-yalnızca bu test içindir. Gerçek APU2 donanımında otomatik test yoktur.
+GitHub Actions her derlemede ISO'yu QEMU'da (VGA yok, seri konsol) USB bellek gibi açar; menünün ve
+kurulumun ilk ekranının seri portta göründüğünü doğrular. Tam kurulum ve gerçek APU2 testi yoktur.

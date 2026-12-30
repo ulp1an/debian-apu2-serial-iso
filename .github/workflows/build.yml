@@ -1,0 +1,44 @@
+name: ISO
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: iso
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Araçlar
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso debian-keyring gpgv qemu-system-x86 shellcheck
+          sudo chmod 666 /dev/kvm
+      - run: shellcheck build.sh
+      - name: İndir, doğrula, yamala
+        run: ./build.sh
+      - name: ISO içi md5sum.txt kontrolü
+        run: |
+          mkdir x
+          xorriso -osirrox on -indev out/*-serial.iso -extract / x >/dev/null 2>&1
+          cd x && md5sum -c --quiet md5sum.txt
+      - name: Seri menü testi
+        run: python3 test/qemu.py menu out/*-serial.iso
+      - name: USB diske tam kurulum testi
+        run: python3 test/qemu.py full out/*-serial.iso
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          iso=$(basename out/*-serial.iso .iso)
+          gh release view "$iso" >/dev/null 2>&1 || gh release create "$iso" --target "$GITHUB_SHA" \
+            --title "$iso" --notes "Resmi Debian netinst ISO'sunun seri konsol (115200 8N1) için yamalanmış hali. Resmi bir Debian yayını değildir."
+          gh release upload "$iso" "out/$iso.iso" "out/$iso.iso.sha256" --clobber
